@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>あなたにぴったりの資格を診断 | CBT-Solutions 資格レコメンダー</title>
+  <meta name="description" content="いくつかの質問に答えるだけで、あなたに最適な資格・試験をレコメンドします。CBT-Solutionsの試験から厳選してご提案。" />
+
+  <!-- SEO -->
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="あなたにぴったりの資格を診断 | CBT-Solutions 資格レコメンダー" />
+  <meta property="og:description" content="いくつかの質問に答えるだけで、あなたに最適な資格・試験をレコメンドします。" />
+  <meta property="og:type" content="website" />
+
+  <!-- Security -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none';
+             script-src 'unsafe-inline';
+             style-src 'unsafe-inline' https://fonts.googleapis.com;
+             font-src https://fonts.gstatic.com;
+             connect-src 'none';
+             img-src 'none';
+             frame-ancestors 'none';" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta name="referrer" content="no-referrer" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --bg2: #0f1526;
+      --card: #141b2e;
+      --card2: #1a2340;
+      --border: #253058;
+      --gold: #f0c040;
+      --gold2: #d4a520;
+      --gold-faint: rgba(240,192,64,0.08);
+      --text: #e8eaf6;
+      --text-sub: #8892b0;
+      --accent: #5a8dee;
+      --accent2: #3b6dd1;
+      --green: #48d18c;
+      --radius: 16px;
+      --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ────── Background particles ────── */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, #1a2f6a44, transparent),
+                  radial-gradient(ellipse 60% 40% at 80% 80%, #0d1f4422, transparent);
+    }
+    .star {
+      position: fixed;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: twinkle var(--d, 3s) ease-in-out infinite;
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0; transform: scale(0.8); }
+      50% { opacity: var(--op, 0.5); transform: scale(1); }
+    }
+
+    /* ────── Wrapper ────── */
+    .app {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 720px;
+      padding: 40px 20px 80px;
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+    }
+
+    /* ────── Header ────── */
+    .app-header {
+      text-align: center; margin-bottom: 48px;
+    }
+    .app-header .logo-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--gold-faint); border: 1px solid var(--gold2);
+      border-radius: 999px; padding: 6px 16px; margin-bottom: 20px;
+      font-size: 12px; color: var(--gold); letter-spacing: 0.1em; font-weight: 500;
+    }
+    .app-header h1 {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 900;
+      line-height: 1.25;
+      background: linear-gradient(135deg, #ffffff 30%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 14px;
+    }
+    .app-header p {
+      font-size: 15px; color: var(--text-sub); line-height: 1.7; max-width: 480px; margin: 0 auto;
+    }
+
+    /* ────── Progress ────── */
+    .progress-wrap {
+      width: 100%; margin-bottom: 32px;
+    }
+    .progress-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: var(--text-sub); margin-bottom: 8px;
+    }
+    .progress-meta strong { color: var(--gold); }
+    .progress-bar-bg {
+      width: 100%; height: 6px; background: var(--card2); border-radius: 99px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ────── Question card ────── */
+    .quiz-card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 40px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .q-num {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+      color: var(--gold); text-transform: uppercase; margin-bottom: 12px;
+    }
+    .q-text {
+      font-size: clamp(17px, 3vw, 21px); font-weight: 700;
+      line-height: 1.5; margin-bottom: 28px;
+    }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      width: 100%;
+      background: var(--card2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: left;
+      color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex; align-items: center; gap: 14px;
+      position: relative; overflow: hidden;
+    }
+    .option-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--gold-faint), transparent);
+      opacity: 0; transition: opacity var(--transition);
+    }
+    .option-btn:hover { border-color: var(--gold2); transform: translateX(4px); color: var(--gold); }
+    .option-btn:hover::before { opacity: 1; }
+    .option-btn .opt-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      transition: background var(--transition);
+    }
+    .option-btn:hover .opt-icon { background: rgba(240,192,64,0.2); }
+    .option-btn.selected {
+      border-color: var(--gold);
+      background: rgba(240,192,64,0.1);
+    }
+    .option-btn.selected .opt-icon { background: rgba(240,192,64,0.25); }
+
+    /* ────── Nav buttons ────── */
+    .nav-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 28px; gap: 12px;
+    }
+    .btn-back, .btn-next {
+      padding: 12px 28px; border-radius: 10px; font-family: 'Noto Sans JP', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: all var(--transition);
+      border: none;
+    }
+    .btn-back {
+      background: transparent; color: var(--text-sub); border: 1px solid var(--border);
+    }
+    .btn-back:hover { border-color: var(--text-sub); color: var(--text); }
+    .btn-next {
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      color: #0a0e1a;
+      box-shadow: 0 6px 24px rgba(240,192,64,0.3);
+    }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(240,192,64,0.45); }
+    .btn-next:disabled {
+      opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none;
+    }
+
+    /* ────── Loading ────── */
+    #screen-loading {
+      display: none; flex-direction: column; align-items: center; gap: 24px;
+      padding: 60px 0;
+    }
+    .spinner {
+      width: 64px; height: 64px;
+      border: 4px solid var(--card2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #screen-loading p { font-size: 16px; color: var(--text-sub); }
+
+    /* ────── Result screen ────── */
+    #screen-result { display: none; width: 100%; }
+    .result-header {
+      text-align: center; margin-bottom: 40px;
+    }
+    .result-header .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(72,209,140,0.1); border: 1px solid var(--green);
+      border-radius: 999px; padding: 6px 16px; margin-bottom: 18px;
+      font-size: 12px; color: var(--green); letter-spacing: 0.1em; font-weight: 600;
+    }
+    .result-header h2 {
+      font-size: clamp(22px,4vw,34px); font-weight: 900;
+      background: linear-gradient(135deg, #fff 30%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px;
+    }
+    .result-header p { font-size: 14px; color: var(--text-sub); }
+
+    .result-cards { display: flex; flex-direction: column; gap: 20px; }
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      display: flex; flex-direction: column; gap: 14px;
+      opacity: 0; transform: translateY(24px);
+      animation: cardIn 0.5s ease forwards;
+    }
+    .result-card:nth-child(1) { animation-delay: 0.1s; }
+    .result-card:nth-child(2) { animation-delay: 0.25s; }
+    .result-card:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-card.rank-1 { border-color: var(--gold); box-shadow: 0 12px 48px rgba(240,192,64,0.2); }
+    .result-card.rank-2 { border-color: #8899cc; }
+    .result-card.rank-3 { border-color: #cd7f32; }
+
+    .rank-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      padding: 4px 12px; border-radius: 999px;
+    }
+    .rank-1 .rank-tag { background: rgba(240,192,64,0.15); color: var(--gold); }
+    .rank-2 .rank-tag { background: rgba(136,153,204,0.15); color: #aabbee; }
+    .rank-3 .rank-tag { background: rgba(205,127,50,0.15); color: #e09050; }
+
+    .exam-name {
+      font-size: clamp(18px,3vw,23px); font-weight: 900; line-height: 1.3;
+    }
+    .exam-level {
+      font-size: 13px; color: var(--gold); font-weight: 600;
+      background: var(--gold-faint); border-radius: 6px; padding: 3px 10px; display: inline-block;
+    }
+    .exam-desc {
+      font-size: 14px; color: var(--text-sub); line-height: 1.7;
+    }
+    .exam-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .exam-tag {
+      font-size: 12px; color: var(--accent); background: rgba(90,141,238,0.1);
+      border: 1px solid rgba(90,141,238,0.3); border-radius: 6px; padding: 3px 10px;
+    }
+    .score-bar-wrap { display: flex; align-items: center; gap: 12px; }
+    .score-bar-wrap span { font-size: 13px; color: var(--text-sub); white-space: nowrap; }
+    .score-bar-bg {
+      flex: 1; height: 8px; background: var(--card2); border-radius: 99px; overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent2), var(--gold));
+      animation: growBar 0.8s ease forwards;
+      transform-origin: left;
+    }
+    @keyframes growBar { from { width: 0; } to { width: var(--bar-w, 100%); } }
+    .exam-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff; font-size: 14px; font-weight: 700;
+      text-decoration: none;
+      transition: all var(--transition);
+      align-self: flex-start;
+      box-shadow: 0 4px 16px rgba(90,141,238,0.3);
+    }
+    .exam-link:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(90,141,238,0.5); }
+    .rank-1 .exam-link {
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      color: #0a0e1a;
+      box-shadow: 0 4px 16px rgba(240,192,64,0.3);
+    }
+    .rank-1 .exam-link:hover { box-shadow: 0 8px 24px rgba(240,192,64,0.5); }
+
+    .btn-retry {
+      display: block; margin: 40px auto 0;
+      padding: 14px 36px; border-radius: 10px; border: 2px solid var(--border);
+      background: transparent; color: var(--text-sub); font-family: 'Noto Sans JP', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .btn-retry:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ────── Screen visibility ────── */
+    #screen-quiz { width: 100%; }
+    .screen { width: 100%; }
+
+    @media (max-width: 520px) {
+      .quiz-card { padding: 24px 20px; }
+      .result-card { padding: 22px 18px; }
+      .nav-row { flex-direction: column-reverse; }
+      .btn-back, .btn-next { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-canvas" id="bgCanvas"></div>
+
+  <main class="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-badge">✨ 資格診断ツール — CBT-Solutions</div>
+      <h1>あなたにぴったりの<br />資格・試験を診断</h1>
+      <p>いくつかの質問に答えるだけで、CBT-Solutionsで受験できる資格の中からあなたに最適なものをご提案します。</p>
+    </header>
+
+    <!-- Quiz screen -->
+    <div id="screen-quiz" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>質問 <strong id="progress-cur">1</strong> / <strong id="progress-total">8</strong></span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="quiz-card" id="quiz-card">
+        <div class="q-num" id="q-num">Q1</div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="options-list"></div>
+        <div class="nav-row">
+          <button class="btn-back" id="btn-back" onclick="prevQ()">← 戻る</button>
+          <button class="btn-next" id="btn-next" onclick="nextQ()" disabled>次へ →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading screen -->
+    <div id="screen-loading" class="screen" style="display:none;flex-direction:column;align-items:center;gap:24px;padding:80px 0;">
+      <div class="spinner"></div>
+      <p>あなたにぴったりの資格を分析中…</p>
+    </div>
+
+    <!-- Result screen -->
+    <div id="screen-result" class="screen" style="display:none;">
+      <div class="result-header">
+        <div class="badge">🎯 診断完了</div>
+        <h2>あなたへのおすすめ資格</h2>
+        <p>回答をもとにスコアリングし、上位3件をご提案します。</p>
+      </div>
+      <div class="result-cards" id="result-cards"></div>
+      <button class="btn-retry" onclick="retry()">🔄 もう一度診断する</button>
+    </div>
+  </main>
+
+<script>
+// ─────────────────────────────────────────────
+//  EXAM DATABASE
+// ─────────────────────────────────────────────
+const EXAMS = [
+  {
+    id: 'fp3', name: 'FP技能検定', level: '3級（入門）',
+    url: 'https://cbt-s.com/page/ginokentei_all',
+    desc: 'ファイナンシャル・プランニング技能士の入門。お金の知識全般（税、保険、年金、不動産）を体系的に学べます。',
+    tags: ['finance','asset','career','beginner','general','anytime'],
+    display_tags: ['金融','資産運用','キャリアアップ','随時受験可']
+  },
+  {
+    id: 'fp2', name: 'FP技能検定', level: '2級（実務向け）',
+    url: 'https://cbt-s.com/page/ginokentei_all',
+    desc: 'ファイナンシャルプランナーとして独立・実務に活かせるレベル。金融・保険業界で高く評価される国家資格。',
+    tags: ['finance','asset','career','intermediate','banking','anytime'],
+    display_tags: ['金融','資産運用','キャリアアップ','中級']
+  },
+  {
+    id: 'boki3', name: '日商簿記', level: '3級（基礎）',
+    url: 'https://cbt-s.com/examinee/examination/jcci.html',
+    desc: '経理・財務の基礎知識を証明する定番資格。就職・転職で広く評価され、随時CBTで受験可能です。',
+    tags: ['finance','accounting','career','beginner','job','anytime'],
+    display_tags: ['会計','経理','就職活動','随時受験可']
+  },
+  {
+    id: 'boki2', name: '日商簿記', level: '2級（実務標準）',
+    url: 'https://cbt-s.com/examinee/examination/jcci.html',
+    desc: '企業の経理・財務担当として必要なスキルを証明。会計・税務分野の就職・転職に強い準国家資格。',
+    tags: ['finance','accounting','career','intermediate','job','anytime'],
+    display_tags: ['会計','経理','就職活動','中級']
+  },
+  {
+    id: 'ipa', name: '情報処理技術者試験（IPA）', level: '基本情報技術者〜高度区分',
+    url: 'https://cbt-s.com/page/itee',
+    desc: '基本情報技術者試験・情報セキュリティマネジメント試験など国内最高権威のIT国家資格群。CBT-Solutionsで随時受験可能です。',
+    tags: ['it','tech','career','job','national','beginner','intermediate','advanced'],
+    display_tags: ['IT','国家資格','キャリアアップ','基本情報技術者']
+  },
+  {
+    id: 'kanken', name: '日本漢字能力検定', level: '1〜10級',
+    url: 'https://cbt-s.com/examinee/examination/kanken-cbt.html',
+    desc: '漢字の読み書き能力を証明する人気検定。学校・就職でのアピールにも。随時CBTで受験できます。',
+    tags: ['language','culture','hobby','beginner','anytime'],
+    display_tags: ['語学','教養','趣味','随時受験可']
+  },
+  {
+    id: 'g-test', name: 'G検定（AI・ディープラーニング）', level: '一般向け',
+    url: 'https://cbt-s.com/examinee/examination/jdl.html',
+    desc: 'AI・ディープラーニングの理解度を証明するJDLA公認試験。DX推進・AI活用人材として評価が高まっています。',
+    tags: ['it','ai','data','tech','career','intermediate','anytime'],
+    display_tags: ['AI','DX','データサイエンス','中級']
+  },
+  {
+    id: 'ds-test', name: 'データサイエンティスト検定', level: 'リテラシーレベル',
+    url: 'https://cbt-s.com/examinee/examination/datascientist.html',
+    desc: 'データサイエンスの基礎知識・リテラシーを証明。AI・DX人材として就職・キャリアアップに有効。',
+    tags: ['it','ai','data','tech','career','beginner','intermediate'],
+    display_tags: ['データサイエンス','AI','DX','キャリアアップ']
+  },
+  {
+    id: 'ai-impl', name: 'AI実装検定', level: 'A・S級',
+    url: 'https://cbt-s.com/examinee/examination/equ.html',
+    desc: 'PythonやAIの実装スキルを証明する検定。エンジニア・データサイエンティストを目指す方に最適。',
+    tags: ['it','ai','data','tech','advanced','career','anytime'],
+    display_tags: ['AI実装','プログラミング','エンジニア','上級']
+  },
+  {
+    id: 'itc', name: 'ITコーディネータ試験', level: '認定資格',
+    url: 'https://cbt-s.com/examinee/examination/itc.html',
+    desc: 'IT活用による経営革新を支援するエキスパート資格。経営とITの橋渡し役として企業で重宝されます。',
+    tags: ['it','management','career','intermediate','advanced','anytime'],
+    display_tags: ['IT経営','コンサル','ビジネス','中〜上級']
+  },
+  {
+    id: 'marketing', name: 'マーケティング検定', level: '1〜3級',
+    url: 'https://cbt-s.com/examinee/examination/jma-marketing.html',
+    desc: 'マーケティング理論と実践スキルを体系的に証明。営業・企画・広告職でのキャリアアップに有効です。',
+    tags: ['business','marketing','career','intermediate','general','anytime'],
+    display_tags: ['マーケティング','ビジネス','キャリアアップ','随時受験可']
+  },
+  {
+    id: 'retail', name: 'リテールマーケティング（販売士）検定', level: '3〜1級',
+    url: 'https://cbt-s.com/examinee/examination/jcci_retailsales.html',
+    desc: '小売・流通・販売のプロを証明する実用的な資格。販売スタッフからマネジメントまで幅広く活用できます。',
+    tags: ['business','marketing','retail','career','beginner','intermediate','anytime'],
+    display_tags: ['販売','小売','ビジネス','随時受験可']
+  },
+  {
+    id: 'sekaken', name: '世界遺産検定CBT', level: '3〜1級・マイスター',
+    url: 'https://cbt-s.com/examinee/examination/sekaken-cbt.html',
+    desc: '世界遺産の知識・理解を証明する人気資格。旅行・観光業だけでなく趣味の教養としても人気。',
+    tags: ['culture','history','travel','hobby','beginner','intermediate'],
+    display_tags: ['世界遺産','観光','文化','趣味']
+  },
+  {
+    id: 'beerken', name: '日本ビール検定', level: '3〜1級',
+    url: 'https://cbt-s.com/examinee/examination/beerken.html',
+    desc: 'ビールの歴史・製法・文化を学ぶユニークな検定。飲食業界はもちろん趣味・教養として人気急上昇中。',
+    tags: ['food','drink','hobby','culture','beginner'],
+    display_tags: ['お酒','趣味','食文化','初級']
+  },
+  {
+    id: 'nihonshu', name: '日本酒検定', level: '3〜1級・名誉唎酒師',
+    url: 'https://cbt-s.com/examinee/examination/fbo.html',
+    desc: '日本酒の知識を深める人気検定。飲食・観光業での差別化や、趣味の深掘りに最適です。',
+    tags: ['food','drink','hobby','culture','beginner','anytime'],
+    display_tags: ['日本酒','お酒','趣味','食文化']
+  },
+  {
+    id: 'wine', name: 'ワイン検定', level: 'ブロンズ・シルバー',
+    url: 'https://cbt-s.com/examinee/examination/fbo_wine.html',
+    desc: 'ワインの基礎知識を楽しく学べる検定。趣味からソムリエへのステップアップにも活用できます。',
+    tags: ['food','drink','hobby','culture','beginner','anytime'],
+    display_tags: ['ワイン','お酒','趣味','食文化']
+  },
+  {
+    id: 'eiyou', name: '栄養検定', level: '4〜1級',
+    url: 'https://cbt-s.com/examinee/examination/eiyoukentei.html',
+    desc: '栄養・食事の正しい知識を証明。健康管理・食育・医療・介護業界での活用に加え、自身の健康にも役立ちます。',
+    tags: ['health','food','hobby','welfare','beginner'],
+    display_tags: ['栄養','健康','食','医療・介護']
+  },
+  {
+    id: 'shokuan', name: '食品安全検定', level: '初級・中級',
+    url: 'https://cbt-s.com/examinee/examination/fsk.html',
+    desc: '食品の安全・衛生に関する知識を証明。食品業界・飲食業で働く方、食の安全に関心がある方に最適。',
+    tags: ['food','health','career','beginner'],
+    display_tags: ['食品安全','衛生','食品業界']
+  },
+  {
+    id: 'ramen', name: '日本ラーメン検定', level: '3〜1級',
+    url: 'https://cbt-s.com/examinee/examination/ramen.html',
+    desc: 'ラーメンの歴史・文化・製法を問う楽しいユニーク検定。ラーメン好きなら楽しみながら受験できます。',
+    tags: ['food','hobby','culture','beginner','anytime'],
+    display_tags: ['ラーメン','グルメ','趣味','食文化']
+  },
+  {
+    id: 'kinzai', name: '金融業務能力検定', level: '各種コース',
+    url: 'https://cbt-s.com/page/kinzai.html',
+    desc: '銀行・証券・保険など金融機関の業務知識を証明する資格群。金融プロとしてのキャリアに直結します。',
+    tags: ['finance','banking','career','intermediate','anytime'],
+    display_tags: ['金融業務','銀行','キャリアアップ','中級']
+  },
+  {
+    id: 'gaitai', name: '外務員資格試験（証券外務員）', level: '一種・二種',
+    url: 'https://cbt-s.com/examinee/examination/nisshokyo.html',
+    desc: '証券会社・銀行で有価証券の取引業務を行うための必須国家資格。金融業界への就職に不可欠。',
+    tags: ['finance','banking','career','job','intermediate','anytime','national'],
+    display_tags: ['証券','銀行','就職必須','国家資格']
+  },
+  {
+    id: 'interior', name: 'インテリアコーディネーター資格試験', level: '（認定資格）',
+    url: 'https://cbt-s.com/examinee/examination/interior_ic.html',
+    desc: '住空間のコーディネートのプロを証明する権威ある資格。インテリア・建設・不動産業界でのキャリアに直結。',
+    tags: ['interior','design','career','intermediate','housing'],
+    display_tags: ['インテリア','デザイン','住宅','キャリアアップ']
+  },
+  {
+    id: 'renovation', name: 'リノベーションコーディネーター資格', level: '（認定資格）',
+    url: 'https://cbt-s.com/examinee/examination/renovation.html',
+    desc: 'リノベーションの提案・コーディネートができるプロの認定資格。不動産・建築・インテリア業界向け。',
+    tags: ['interior','design','career','housing','intermediate'],
+    display_tags: ['リノベーション','不動産','インテリア']
+  },
+  {
+    id: 'fudosan', name: '不動産実務検定', level: '1〜2級',
+    url: 'https://cbt-s.com/examinee/examination/fudosan.html',
+    desc: '不動産投資・賃貸経営の実務知識を証明。大家・投資家から不動産業界プロまで幅広く役立ちます。',
+    tags: ['finance','housing','asset','career','intermediate','anytime'],
+    display_tags: ['不動産','資産運用','投資','随時受験可']
+  },
+  {
+    id: 'gx', name: 'GXエキスパート検定', level: '（認定資格）',
+    url: 'https://cbt-s.com/examinee/examination/green_innovation.html',
+    desc: 'グリーントランスフォーメーション（GX）に関する専門知識を証明。脱炭素・環境経営の推進役として活躍。',
+    tags: ['environment','sustainability','career','intermediate','anytime'],
+    display_tags: ['GX','脱炭素','環境','サステナビリティ']
+  },
+  {
+    id: 'kankyouhou', name: '環境法令検定', level: '（認定資格）',
+    url: 'https://cbt-s.com/examinee/examination/kankyou.html',
+    desc: '環境関連法規の知識を証明する検定。製造・建設・エネルギー業界での環境コンプライアンスに役立ちます。',
+    tags: ['environment','law','career','intermediate'],
+    display_tags: ['環境','法令','コンプライアンス','ビジネス']
+  },
+  {
+    id: 'sustena', name: 'サステナ・脱炭素検定', level: '（認定資格）',
+    url: 'https://cbt-s.com/page/khk-sustainable_all',
+    desc: '脱炭素・サステナビリティの基礎知識を証明。ESG経営・SDGs推進の担当者として注目される資格。',
+    tags: ['environment','sustainability','career','beginner','intermediate'],
+    display_tags: ['脱炭素','SDGs','ESG','環境']
+  },
+  {
+    id: 'nokentei', name: '日本農業検定', level: '1〜4級',
+    url: 'https://cbt-s.com/examinee/examination/nouken.html',
+    desc: '農業・食と環境に関する知識を証明する検定。農業従事者はもちろん、食・環境分野に関心がある方にも。',
+    tags: ['environment','food','hobby','agriculture','beginner'],
+    display_tags: ['農業','食','環境','趣味']
+  },
+  {
+    id: 'seibun', name: '化粧品成分検定', level: '1〜3級',
+    url: 'https://cbt-s.com/examinee/examination/seibunkentei.html',
+    desc: '化粧品成分の知識を証明。美容師・エステシャン・美容部員など美容業界でのキャリアアップに最適。',
+    tags: ['beauty','health','hobby','career','beginner'],
+    display_tags: ['美容','化粧品','エステ','趣味']
+  },
+  {
+    id: 'pcolor', name: 'パーソナルカラー実務検定', level: '3〜1級',
+    url: 'https://cbt-s.com/examinee/examination/acb-color_cbt.html',
+    desc: 'パーソナルカラーの理論と実践スキルを証明。ファッション・ブライダル・美容業界でのプロの証。',
+    tags: ['beauty','fashion','design','career','beginner','hobby'],
+    display_tags: ['カラー','ファッション','美容','趣味']
+  },
+  {
+    id: 'kimono', name: 'きもの文化検定', level: '5〜1級',
+    url: 'https://cbt-s.com/examinee/examination/kimono-kentei.html',
+    desc: '日本の伝統文化「きもの」に関する深い知識を証明。和の文化・伝統に関心がある方、着付け教室講師にも。',
+    tags: ['culture','history','fashion','hobby','beginner','anytime'],
+    display_tags: ['着物','伝統文化','趣味','日本文化']
+  },
+  {
+    id: 'dcm', name: 'インターネット検定 .com Master', level: '★〜★★',
+    url: 'https://cbt-s.com/examinee/examination/dcmad.html',
+    desc: 'インターネット・ネットワークの基礎知識を証明するNTTコミュニケーション公認資格。IT入門に最適。',
+    tags: ['it','tech','career','beginner','anytime'],
+    display_tags: ['インターネット','IT入門','ネットワーク','随時受験可']
+  },
+  {
+    id: 'fass', name: '経理・財務スキル検定（FASS）', level: 'A〜E',
+    url: 'https://cbt-s.com/examinee/examination/fass.html',
+    desc: '経理・財務担当者のスキルレベルを診断・証明する経産省策定の検定。CFO・経理プロへのキャリアパスに。',
+    tags: ['finance','accounting','career','intermediate','advanced'],
+    display_tags: ['経理','財務','キャリアアップ','中〜上級']
+  },
+  {
+    id: 'compliance', name: 'コンプライアンス・オフィサー認定試験', level: '銀行・生損保',
+    url: 'https://cbt-s.com/page/khk-jcoa_all',
+    desc: '企業・金融機関のコンプライアンス担当者としての知識を証明。金融業界でのコンプライアンス業務に必須。',
+    tags: ['finance','law','banking','career','intermediate'],
+    display_tags: ['コンプライアンス','金融','法務','キャリアアップ']
+  },
+  {
+    id: 'jsce', name: '土木技術検定試験', level: '初〜上級',
+    url: 'https://cbt-s.com/examinee/examination/jsce.html',
+    desc: '土木・建設のエンジニアとしての技術を証明する専門資格。インフラ業界での評価・キャリアアップに直結。',
+    tags: ['engineering','construction','career','intermediate','advanced'],
+    display_tags: ['土木','建設','エンジニア','キャリアアップ']
+  },
+  {
+    id: 'p2m', name: 'P2M資格試験', level: 'PMC・PMS・PMR',
+    url: 'https://cbt-s.com/page/puromane_1s.html',
+    desc: 'プロジェクト&プログラムマネジメントの国際標準資格。PMとしてのキャリアアップや組織変革に役立ちます。',
+    tags: ['management','it','career','intermediate','advanced','anytime'],
+    display_tags: ['プロジェクト管理','PM','ビジネス','中〜上級']
+  },
+  {
+    id: 'pep', name: 'Prompt Engineering Professional', level: '（認定資格）',
+    url: 'https://cbt-s.com/examinee/examination/pep.html',
+    desc: 'ChatGPT等の生成AIを活用するためのプロンプト設計スキルを証明。AI時代の新定番資格として注目。',
+    tags: ['it','ai','career','beginner','intermediate','anytime'],
+    display_tags: ['生成AI','プロンプト','ChatGPT','AI活用']
+  },
+  {
+    id: 'ryouken', name: '栄養と調理技能検定（家庭料理検定）', level: '5〜1級',
+    url: 'https://cbt-s.com/examinee/examination/ryouken.html',
+    desc: '料理の基礎から専門技術まで幅広い知識を証明。家庭料理の腕磨きから食育・調理師業界のキャリアにも。',
+    tags: ['food','health','hobby','beginner'],
+    display_tags: ['料理','食育','健康','趣味']
+  },
+  {
+    id: 'touryo', name: '国内旅行業務取扱管理者試験', level: '（国家資格）',
+    url: 'https://cbt-s.com/examinee/examination/anta.html',
+    desc: '旅行代理店の必置資格。観光・旅行業界への就職・転職の切り札となる国家資格です。',
+    tags: ['travel','career','job','intermediate','national'],
+    display_tags: ['旅行','観光業','国家資格','就職']
+  },
+];
+
+// ─────────────────────────────────────────────
+//  QUESTIONS
+// ─────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    text: 'あなたの現在の状況は？',
+    options: [
+      { label: '学生（大学・専門学校など）', icon: '🎓',
+        boost: { job: 2, beginner: 2, career: 1 } },
+      { label: '社会人（金融・銀行・保険）', icon: '🏦',
+        boost: { finance: 3, banking: 2, career: 2, intermediate: 1 } },
+      { label: '社会人（IT・エンジニア）', icon: '💻',
+        boost: { it: 3, tech: 2, career: 2, intermediate: 1 } },
+      { label: '社会人（その他・一般企業）', icon: '💼',
+        boost: { business: 2, career: 2, management: 1, marketing: 1 } },
+      { label: '個人・フリーランス・主婦', icon: '🏠',
+        boost: { hobby: 2, asset: 2, food: 1, beginner: 1 } },
+    ]
+  },
+  {
+    text: '最も興味のある分野はどれですか？',
+    options: [
+      { label: 'IT・AI・テクノロジー', icon: '🤖',
+        boost: { it: 4, ai: 4, tech: 3, data: 2 } },
+      { label: '金融・会計・お金まわり', icon: '💰',
+        boost: { finance: 4, accounting: 3, asset: 2, banking: 2 } },
+      { label: '食・健康・美容', icon: '🌿',
+        boost: { food: 4, health: 3, beauty: 3, hobby: 1 } },
+      { label: '環境・サステナビリティ・法律', icon: '🌱',
+        boost: { environment: 4, sustainability: 4, law: 2, career: 1 } },
+      { label: 'インテリア・デザイン・ファッション', icon: '🎨',
+        boost: { interior: 4, design: 4, beauty: 2, fashion: 3 } },
+      { label: 'ビジネス・マネジメント・マーケティング', icon: '📊',
+        boost: { business: 4, management: 3, marketing: 4, career: 2 } },
+    ]
+  },
+  {
+    text: '資格取得の目的は何ですか？',
+    options: [
+      { label: 'キャリアアップ・昇進に活かしたい', icon: '📈',
+        boost: { career: 4, intermediate: 2, advanced: 1 } },
+      { label: '就職・転職の武器にしたい', icon: '🎯',
+        boost: { job: 4, career: 2, national: 2 } },
+      { label: '趣味・教養として楽しみたい', icon: '✨',
+        boost: { hobby: 4, culture: 2, history: 1, beginner: 2 } },
+      { label: '業務上ほぼ必須・義務で取得', icon: '📋',
+        boost: { career: 3, national: 2, banking: 1, finance: 1 } },
+      { label: '副業・独立・起業に活かしたい', icon: '🚀',
+        boost: { asset: 3, finance: 2, management: 2, career: 2 } },
+    ]
+  },
+  {
+    text: '現在の知識・経験レベルはどのくらいですか？',
+    options: [
+      { label: 'ほぼ初心者（0から始める）', icon: '🌱',
+        boost: { beginner: 5 } },
+      { label: '基礎はわかるが実務経験は浅い', icon: '📚',
+        boost: { beginner: 2, intermediate: 3 } },
+      { label: 'ある程度の実務経験あり', icon: '⚡',
+        boost: { intermediate: 5 } },
+      { label: '専門的な知識・経験が豊富', icon: '🔥',
+        boost: { intermediate: 2, advanced: 5 } },
+    ]
+  },
+  {
+    text: '資格取得にかけられる期間はどのくらいですか？',
+    options: [
+      { label: '短期集中（1〜2ヶ月）', icon: '⚡',
+        boost: { anytime: 3, beginner: 2 } },
+      { label: '中期（3〜6ヶ月）', icon: '📅',
+        boost: { intermediate: 2 } },
+      { label: 'じっくり長期（6ヶ月以上）', icon: '🗓️',
+        boost: { advanced: 2, national: 1 } },
+    ]
+  },
+  {
+    text: '好みの試験スタイルは？',
+    options: [
+      { label: '好きなときにCBT（パソコン）で受けたい', icon: '🖥️',
+        boost: { anytime: 5 } },
+      { label: '試験期間が決まっていてもOK', icon: '📆',
+        boost: { national: 1, career: 1 } },
+    ]
+  },
+  {
+    text: '特に気になるキーワードはどれですか？',
+    options: [
+      { label: 'お金・投資・資産運用', icon: '💹',
+        boost: { finance: 4, asset: 4, banking: 2 } },
+      { label: 'プログラミング・AI・データ', icon: '🧠',
+        boost: { it: 4, ai: 5, data: 4, tech: 3 } },
+      { label: '食品・料理・お酒・グルメ', icon: '🍜',
+        boost: { food: 5, drink: 5, hobby: 2, culture: 1 } },
+      { label: '不動産・建築・住宅', icon: '🏠',
+        boost: { housing: 5, interior: 3, finance: 1, asset: 2 } },
+      { label: '環境・脱炭素・SDGs', icon: '♻️',
+        boost: { environment: 5, sustainability: 5, law: 1 } },
+      { label: '美容・健康・ファッション', icon: '💄',
+        boost: { beauty: 5, health: 3, fashion: 3, hobby: 1 } },
+    ]
+  },
+  {
+    text: '資格の「信頼性・権威」についてどう思いますか？',
+    options: [
+      { label: '国家資格・公的資格が絶対に安心', icon: '🏛️',
+        boost: { national: 5 } },
+      { label: '民間資格でも実用的・業界評価が高ければOK', icon: '✅',
+        boost: { career: 2, intermediate: 1 } },
+      { label: '趣味・楽しさ優先でOK', icon: '🎉',
+        boost: { hobby: 4, culture: 2, beginner: 2 } },
+    ]
+  },
+];
+
+// ─────────────────────────────────────────────
+//  APP STATE
+// ─────────────────────────────────────────────
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  const total = QUESTIONS.length;
+  const pct = Math.round(((current) / total) * 100);
+
+  document.getElementById('progress-cur').textContent = current + 1;
+  document.getElementById('progress-total').textContent = total;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-num').textContent = `Q${current + 1}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[current] === i ? ' selected' : '');
+    btn.id = `opt-${i}`;
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.label}</span>`;
+    btn.onclick = () => selectOption(i);
+    list.appendChild(btn);
+  });
+
+  document.getElementById('btn-back').style.visibility = current === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').disabled = answers[current] === null;
+  const isLast = current === total - 1;
+  document.getElementById('btn-next').textContent = isLast ? '診断する 🎯' : '次へ →';
+
+  // Animate card
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeSlideIn 0.4s ease forwards';
+}
+
+function selectOption(i) {
+  answers[current] = i;
+  document.querySelectorAll('.option-btn').forEach((b, idx) => {
+    b.classList.toggle('selected', idx === i);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showLoading();
+  }
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function showLoading() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  document.getElementById('screen-loading').style.display = 'flex';
+  setTimeout(showResults, 1400);
+}
+
+// ─────────────────────────────────────────────
+//  SCORING
+// ─────────────────────────────────────────────
+function computeScores() {
+  const scores = {};
+  EXAMS.forEach(e => scores[e.id] = 0);
+
+  QUESTIONS.forEach((q, qi) => {
+    const ai = answers[qi];
+    if (ai === null) return;
+    const boost = q.options[ai].boost;
+    EXAMS.forEach(exam => {
+      exam.tags.forEach(tag => {
+        if (boost[tag]) scores[exam.id] += boost[tag];
+      });
+    });
+  });
+  return scores;
+}
+
+function showResults() {
+  document.getElementById('screen-loading').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'block';
+
+  const scores = computeScores();
+  const ranked = EXAMS
+    .map(e => ({ ...e, score: scores[e.id] }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  const maxScore = ranked[0].score;
+  const container = document.getElementById('result-cards');
+  container.innerHTML = '';
+
+  const rankLabels = ['🥇 第1位 — 最おすすめ', '🥈 第2位', '🥉 第3位'];
+  const rankClass  = ['rank-1', 'rank-2', 'rank-3'];
+
+  ranked.forEach((exam, ri) => {
+    const pct = Math.round((exam.score / maxScore) * 100);
+    const div = document.createElement('div');
+    div.className = `result-card ${rankClass[ri]}`;
+    div.innerHTML = `
+      <div>
+        <span class="rank-tag">${rankLabels[ri]}</span>
+      </div>
+      <div class="exam-name">${exam.name} <span class="exam-level">${exam.level}</span></div>
+      <div class="exam-desc">${exam.desc}</div>
+      <div class="exam-tags">
+        ${exam.display_tags.map(t => `<span class="exam-tag">#${t}</span>`).join('')}
+      </div>
+      <div class="score-bar-wrap">
+        <span>適合度</span>
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" style="width:${pct}%"></div>
+        </div>
+        <span>${pct}%</span>
+      </div>
+      <a class="exam-link" href="${exam.url}" target="_blank" rel="noopener noreferrer">
+        試験の詳細を見る →
+      </a>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function retry() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderQuestion();
+}
+
+// ─────────────────────────────────────────────
+//  STARS
+// ─────────────────────────────────────────────
+function createStars() {
+  const canvas = document.getElementById('bgCanvas');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}vw; top:${Math.random()*100}vh;
+      --d:${2+Math.random()*4}s; --op:${0.2+Math.random()*0.5};
+      animation-delay:${Math.random()*4}s;
+    `;
+    canvas.appendChild(s);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+createStars();
+renderQuestion();
+</script>
+</body>
+</html>
