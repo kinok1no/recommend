@@ -19,7 +19,7 @@
              style-src 'unsafe-inline' https://fonts.googleapis.com;
              font-src https://fonts.gstatic.com;
              connect-src 'none';
-             img-src 'none';
+             img-src data: blob:;
              frame-ancestors 'none';" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="X-Frame-Options" content="DENY" />
@@ -328,6 +328,74 @@
     }
     .btn-retry:hover { border-color: var(--gold); color: var(--gold); }
 
+    /* ────── Share section ────── */
+    .share-section {
+      margin-top: 40px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      text-align: center;
+      animation: cardIn 0.5s ease 0.5s both;
+    }
+    .share-section h3 {
+      font-size: 18px; font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 8px;
+    }
+    .share-section p {
+      font-size: 13px; color: var(--text-sub); margin-bottom: 20px;
+    }
+    .share-preview {
+      width: 100%; max-width: 480px;
+      border-radius: 12px; overflow: hidden;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      display: none;
+    }
+    .share-preview img { width: 100%; display: block; }
+    .share-buttons {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-share {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 10px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      border: none; transition: all var(--transition);
+      text-decoration: none;
+    }
+    .btn-share-x {
+      background: #000; color: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .btn-share-x:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.6); background: #111; }
+    .btn-share-dl {
+      background: var(--card2); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-share-dl:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+    .btn-share-copy {
+      background: var(--card2); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-share-copy:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+    .btn-share-copy.copied {
+      background: rgba(72,209,140,0.15); border-color: var(--green); color: var(--green);
+    }
+    .share-gen-wrap { margin-bottom: 16px; }
+    .btn-gen-image {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 28px; border-radius: 10px;
+      font-family: 'Noto Sans JP', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; border: none; transition: all var(--transition);
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      color: #0a0e1a;
+      box-shadow: 0 4px 16px rgba(240,192,64,0.3);
+    }
+    .btn-gen-image:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(240,192,64,0.45); }
+
     /* ────── Screen visibility ────── */
     #screen-quiz { width: 100%; }
     .screen { width: 100%; }
@@ -337,6 +405,9 @@
       .result-card { padding: 22px 18px; }
       .nav-row { flex-direction: column-reverse; }
       .btn-back, .btn-next { width: 100%; text-align: center; }
+      .share-section { padding: 22px 18px; }
+      .share-buttons { flex-direction: column; align-items: stretch; }
+      .btn-share { justify-content: center; }
     }
   </style>
 </head>
@@ -385,6 +456,30 @@
         <p>回答をもとにスコアリングし、上位3件をご提案します。</p>
       </div>
       <div class="result-cards" id="result-cards"></div>
+      <div class="share-section" id="share-section" style="display:none;">
+        <h3>🎉 結果をシェアしよう！</h3>
+        <p>診断結果を画像にして、みんなに教えよう</p>
+        <div class="share-gen-wrap">
+          <button class="btn-gen-image" id="btn-gen-image" onclick="generateAndShare()">
+            📸 結果画像を作成してシェア
+          </button>
+        </div>
+        <div class="share-preview" id="share-preview">
+          <img id="share-img" src="" alt="診断結果" />
+        </div>
+        <div class="share-buttons" id="share-action-btns" style="display:none;">
+          <a id="btn-share-x" class="btn-share btn-share-x" href="#" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.266 5.638 5.898-5.638zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            Xでシェア（テキスト）
+          </a>
+          <a id="btn-share-dl" class="btn-share btn-share-dl" href="#" download="shikaku_result.png">
+            ⬇ 画像を保存
+          </a>
+          <button id="btn-share-copy" class="btn-share btn-share-copy" onclick="copyResult()">
+            📋 URLをコピー
+          </button>
+        </div>
+      </div>
       <button class="btn-retry" onclick="retry()">🔄 もう一度診断する</button>
     </div>
   </main>
@@ -915,6 +1010,263 @@ function showResults() {
     `;
     container.appendChild(div);
   });
+
+  updateShareButtons(ranked[0]);
+}
+
+// ─────────────────────────────────────────────
+//  SHARE
+// ─────────────────────────────────────────────
+const SHARE_URL = 'https://kinok1no.github.io/recommend/recommend/index.html';
+let _topExamForShare = null;
+
+function buildShareText(exam) {
+  return `🎯 資格診断結果：「${exam.name} ${exam.level}」がおすすめ！\nあなたも診断してみよう👇\n${SHARE_URL}`;
+}
+
+function updateShareButtons(topExam) {
+  _topExamForShare = topExam;
+  document.getElementById('share-section').style.display = 'block';
+}
+
+// Draw result image on canvas and return dataURL
+function drawResultImage(ranked) {
+  const W = 960, H = 560;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0a0e1a');
+  bg.addColorStop(1, '#0f1a30');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid lines
+  ctx.strokeStyle = 'rgba(37,48,88,0.5)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Header badge
+  ctx.fillStyle = 'rgba(240,192,64,0.1)';
+  roundRect(ctx, W/2-120, 28, 240, 36, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#d4a520';
+  ctx.lineWidth = 1;
+  roundRect(ctx, W/2-120, 28, 240, 36, 18);
+  ctx.stroke();
+  ctx.fillStyle = '#f0c040';
+  ctx.font = '600 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✨ CBT-Solutions 資格診断結果', W/2, 51);
+
+  // Title
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('あなたにおすすめの資格 TOP 3', W/2, 104);
+
+  // Cards (3 results)
+  const cardW = 270, cardH = 358;
+  const gap = 24;
+  const startX = (W - (cardW * 3 + gap * 2)) / 2;
+  const cardY = 126;
+
+  const rankColors = ['#f0c040', '#aabbee', '#e09050'];
+  const rankBg     = ['rgba(240,192,64,0.08)', 'rgba(136,153,204,0.06)', 'rgba(205,127,50,0.06)'];
+  const rankBorder = ['#f0c040', '#5566aa', '#8b4e1a'];
+  const rankLabels = ['🥇 第1位', '🥈 第2位', '🥉 第3位'];
+
+  ranked.forEach((exam, ri) => {
+    const x = startX + ri * (cardW + gap);
+    // Card background
+    ctx.fillStyle = '#141b2e';
+    roundRect(ctx, x, cardY, cardW, cardH, 14);
+    ctx.fill();
+    // Card border
+    ctx.strokeStyle = rankBorder[ri];
+    ctx.lineWidth = ri === 0 ? 2 : 1;
+    roundRect(ctx, x, cardY, cardW, cardH, 14);
+    ctx.stroke();
+
+    // Rank tag bg
+    ctx.fillStyle = rankBg[ri];
+    roundRect(ctx, x+16, cardY+16, 80, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = rankColors[ri];
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(rankLabels[ri], x+56, cardY+32);
+
+    // Score bar
+    const maxScore = ranked[0].score;
+    const pct = Math.round((exam.score / maxScore) * 100);
+    const barX = x + 16, barY = cardY + 52, barW = cardW - 32, barH2 = 6;
+    ctx.fillStyle = '#1a2340';
+    roundRect(ctx, barX, barY, barW, barH2, 3);
+    ctx.fill();
+    const barFill = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    barFill.addColorStop(0, '#3b6dd1');
+    barFill.addColorStop(1, '#f0c040');
+    ctx.fillStyle = barFill;
+    roundRect(ctx, barX, barY, barW * pct / 100, barH2, 3);
+    ctx.fill();
+    ctx.fillStyle = '#8892b0';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${pct}%`, x + cardW - 16, barY + 14);
+
+    // Exam name
+    ctx.fillStyle = '#e8eaf6';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'left';
+    const nameLines = wrapText(ctx, exam.name, cardW - 32, 16);
+    nameLines.forEach((line, li) => ctx.fillText(line, x + 16, cardY + 82 + li * 22));
+
+    // Level badge
+    const lvlY = cardY + 82 + nameLines.length * 22 + 4;
+    ctx.fillStyle = 'rgba(240,192,64,0.1)';
+    const lvlW = ctx.measureText(exam.level).width + 20;
+    roundRect(ctx, x + 16, lvlY, lvlW, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = '#f0c040';
+    ctx.font = '600 11px sans-serif';
+    ctx.fillText(exam.level, x + 26, lvlY + 15);
+
+    // Desc
+    ctx.fillStyle = '#8892b0';
+    ctx.font = '12px sans-serif';
+    const descLines = wrapText(ctx, exam.desc, cardW - 32, 12).slice(0, 5);
+    descLines.forEach((line, li) => ctx.fillText(line, x + 16, lvlY + 36 + li * 18));
+
+    // Tags
+    const tagY = cardY + cardH - 52;
+    let tagX = x + 16;
+    exam.display_tags.slice(0, 3).forEach(tag => {
+      ctx.font = '10px sans-serif';
+      const tw = ctx.measureText('#' + tag).width + 16;
+      if (tagX + tw > x + cardW - 8) return;
+      ctx.fillStyle = 'rgba(90,141,238,0.15)';
+      roundRect(ctx, tagX, tagY, tw, 20, 5);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(90,141,238,0.4)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, tagX, tagY, tw, 20, 5);
+      ctx.stroke();
+      ctx.fillStyle = '#5a8dee';
+      ctx.fillText('#' + tag, tagX + 8, tagY + 13);
+      tagX += tw + 6;
+    });
+  });
+
+  // Footer
+  ctx.fillStyle = '#8892b0';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(SHARE_URL, W/2, H - 18);
+
+  return c.toDataURL('image/png');
+}
+
+function wrapText(ctx, text, maxW, fontSize) {
+  const words = text.split('');
+  const lines = [];
+  let line = '';
+  words.forEach(ch => {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxW && line) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function generateAndShare() {
+  const btn = document.getElementById('btn-gen-image');
+  btn.textContent = '⏳ 生成中...';
+  btn.disabled = true;
+
+  // Use ranked stored when results were shown
+  const scores = computeScores();
+  const ranked = EXAMS
+    .map(e => ({ ...e, score: scores[e.id] }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  setTimeout(() => {
+    const dataUrl = drawResultImage(ranked);
+
+    // Show preview
+    const previewWrap = document.getElementById('share-preview');
+    const img = document.getElementById('share-img');
+    img.src = dataUrl;
+    previewWrap.style.display = 'block';
+
+    // Download button
+    const dlBtn = document.getElementById('btn-share-dl');
+    dlBtn.href = dataUrl;
+
+    // X share (text + URL since X Web Intent can't attach images)
+    const text = buildShareText(_topExamForShare || ranked[0]);
+    const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    document.getElementById('btn-share-x').href = xUrl;
+
+    // Show action buttons
+    document.getElementById('share-action-btns').style.display = 'flex';
+
+    btn.textContent = '🔄 画像を再生成';
+    btn.disabled = false;
+
+    // Try Web Share API (supports file sharing on mobile)
+    if (navigator.canShare) {
+      fetch(dataUrl)
+        .then(r => r.blob())
+        .then(blob => {
+          const file = new File([blob], 'shikaku_result.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            return navigator.share({ files: [file], title: '資格診断結果', text: buildShareText(ranked[0]) });
+          }
+        })
+        .catch(() => {/* silent fail, user can use download button */});
+    }
+  }, 50);
+}
+
+function copyResult() {
+  const url = SHARE_URL;
+  const btn = document.getElementById('btn-share-copy');
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = '✅ コピーしました！';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = '📋 URLをコピー'; btn.classList.remove('copied'); }, 2200);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent = '✅ コピーしました！';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.innerHTML = '📋 URLをコピー'; btn.classList.remove('copied'); }, 2200);
+  });
 }
 
 function retry() {
@@ -922,6 +1274,11 @@ function retry() {
   answers = new Array(QUESTIONS.length).fill(null);
   document.getElementById('screen-result').style.display = 'none';
   document.getElementById('screen-quiz').style.display = 'block';
+  document.getElementById('share-section').style.display = 'none';
+  document.getElementById('share-preview').style.display = 'none';
+  document.getElementById('share-action-btns').style.display = 'none';
+  document.getElementById('btn-gen-image').textContent = '📸 結果画像を作成してシェア';
+  document.getElementById('btn-gen-image').disabled = false;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   renderQuestion();
 }
